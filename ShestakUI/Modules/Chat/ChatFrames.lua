@@ -201,24 +201,21 @@ local function SetupChat()
 	end
 
 	-- Remember last channel
+	-- Blizzard reads ChatTypeInfo[chatType].sticky after every message sent from the chat edit box.
+	-- A value written by an addon taints that, and a protected slash command typed next is blocked
+	-- (e.g. "ShestakUI forbidden from using Invite()" on /ginvite), so only change values that differ.
 	local var
 	if C.chat.sticky == true then
 		var = 1
 	else
 		var = 0
 	end
-	ChatTypeInfo.SAY.sticky = var
-	ChatTypeInfo.PARTY.sticky = var
-	ChatTypeInfo.PARTY_LEADER.sticky = var
-	ChatTypeInfo.GUILD.sticky = var
-	ChatTypeInfo.OFFICER.sticky = var
-	ChatTypeInfo.RAID.sticky = var
-	ChatTypeInfo.RAID_WARNING.sticky = var
-	ChatTypeInfo.INSTANCE_CHAT.sticky = var
-	ChatTypeInfo.INSTANCE_CHAT_LEADER.sticky = var
-	ChatTypeInfo.WHISPER.sticky = var
-	ChatTypeInfo.BN_WHISPER.sticky = var
-	ChatTypeInfo.CHANNEL.sticky = var
+	for _, chatType in ipairs({"SAY", "PARTY", "PARTY_LEADER", "GUILD", "OFFICER", "RAID", "RAID_WARNING", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER", "WHISPER", "BN_WHISPER", "CHANNEL"}) do
+		local info = ChatTypeInfo[chatType]
+		if info and info.sticky ~= var then
+			info.sticky = var
+		end
+	end
 end
 
 local function SetupChatPosAndFont()
