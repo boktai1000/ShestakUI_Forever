@@ -6,6 +6,68 @@ local STATE = {}
 
 local unitIsUnit = Private.unitIsUnit
 
+-- ShestakUI: no portraits are drawn during loading screens or while the game restarts its
+-- graphics device. They are released first and set again once when that's over.
+local RESTART_DELAY = 5
+local active = {}
+local isLoading, isRestarting = false, false
+local restartCount = 0
+
+-- These fire in bursts for the same unit, so they are merged into one update per frame
+local burstEvents = {
+	UNIT_MODEL_CHANGED = true,
+	UNIT_PORTRAIT_UPDATE = true,
+	UNIT_CONNECTION = true,
+	PARTY_MEMBER_ENABLE = true,
+	PARTY_MEMBER_DISABLE = true,
+}
+
+local function ReleaseAll()
+	for element in next, active do
+		-- class icons are plain textures, nothing to release
+		if(not element.classIcons) then
+			if(element:IsObjectType('PlayerModel')) then
+				element:ClearModel()
+			end
+			element.Icon:SetTexture(nil)
+			STATE[element].released = true
+		end
+	end
+end
+
+local function RestoreAll()
+	if(isLoading or isRestarting) then return end
+	for element in next, active do
+		-- hidden portraits are set by their OnShow
+		if(STATE[element].released and element:IsVisible()) then
+			element:ForceUpdate()
+		end
+	end
+end
+
+local watcher = CreateFrame('Frame')
+watcher:SetScript('OnEvent', function(_, event)
+	if(event == 'LOADING_SCREEN_ENABLED') then
+		isLoading = true
+		ReleaseAll()
+	elseif(event == 'LOADING_SCREEN_DISABLED') then
+		isLoading = false
+		RestoreAll()
+	elseif(event == 'GX_RESTARTED') then
+		isRestarting = true
+		ReleaseAll()
+		restartCount = restartCount + 1
+		local count = restartCount
+		C_Timer.After(RESTART_DELAY, function()
+			-- wait until the last restart is RESTART_DELAY seconds ago
+			if(count == restartCount) then
+				isRestarting = false
+				RestoreAll()
+			end
+		end)
+	end
+end)
+
 local function CropPortrait(element)
 	local width, height = element:GetSize()
 	local x, y = 0.35, 0.35
@@ -20,6 +82,22 @@ local function Update(self, event, unit)
 	if(not unit or not unitIsUnit(self.__unit, unit)) then return end
 
 	local element = self.Portrait
+	local state = STATE[element]
+
+	if((isLoading or isRestarting) and not element.classIcons) then
+		state.released = true
+		return
+	end
+
+	if(burstEvents[event]) then
+		if(not state.pending) then
+			state.pending = true
+			C_Timer.After(0, state.runPending)
+		end
+		return
+	end
+	state.pending = nil
+	state.released = nil
 
 	--[[ Callback: Portrait:PreUpdate(unit)
 	Called before the element has been updated.
@@ -110,7 +188,27 @@ local function Enable(self, unit)
 		element.__owner = self
 		element.ForceUpdate = ForceUpdate
 
-		STATE[element] = {}
+		if(not STATE[element]) then
+			local state = {}
+			state.runPending = function()
+				if(state.pending and active[element] and element:IsVisible()) then
+					element:ForceUpdate()
+				end
+				state.pending = nil
+			end
+			STATE[element] = state
+
+			element:HookScript('OnShow', function()
+				if(active[element] and state.released) then
+					element:ForceUpdate()
+				end
+			end)
+		end
+
+		active[element] = true
+		watcher:RegisterEvent('LOADING_SCREEN_ENABLED')
+		watcher:RegisterEvent('LOADING_SCREEN_DISABLED')
+		watcher:RegisterEvent('GX_RESTARTED')
 
 		self:RegisterEvent('UNIT_MODEL_CHANGED', Path)
 		self:RegisterEvent('UNIT_PORTRAIT_UPDATE', Path)
@@ -135,6 +233,7 @@ local function Disable(self)
 	local element = self.Portrait
 	if(element) then
 		element:Hide()
+		active[element] = nil
 
 		self:UnregisterEvent('UNIT_MODEL_CHANGED', Path)
 		self:UnregisterEvent('UNIT_PORTRAIT_UPDATE', Path)
