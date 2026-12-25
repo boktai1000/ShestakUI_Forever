@@ -25,7 +25,9 @@ tinymap:SetScript("OnEvent", function(_, _, addon)
 
 	frame:SetClampedToScreen(true)
 
-	frame:SetScript("OnUpdate", _G.MapCanvasMixin.OnUpdate)
+	-- Hide tab. Don't replace OnUpdate for this, it taints the world map and its quest pins are blocked in combat
+	BattlefieldMapTab:StripTextures()
+	BattlefieldMapTab.Text:SetAlpha(0)
 	T.SkinSlider(OpacityFrameSlider)
 
 	frame.ScrollContainer:HookScript("OnMouseUp", function(_, btn)

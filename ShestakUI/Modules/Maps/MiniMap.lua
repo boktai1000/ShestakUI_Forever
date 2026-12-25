@@ -261,7 +261,15 @@ local micromenu = {
 		ToggleAchievementFrame()
 	end},
 	{text = QUESTLOG_BUTTON, notCheckable = 1, func = function()
-		ToggleQuestLog()
+		if InCombatLockdown() then
+			print("|cffffff00"..ERR_NOT_IN_COMBAT.."|r") return
+		end
+		-- Don't use ToggleQuestLog(), it taints the world map and its quest pins are blocked in combat
+		if WorldMapFrame:IsShown() then
+			ToggleFrame(WorldMapFrame)
+		else
+			C_Map.OpenWorldMap()
+		end
 	end},
 	{text = guildText, notCheckable = 1, func = function()
 		ToggleGuildFrame()
