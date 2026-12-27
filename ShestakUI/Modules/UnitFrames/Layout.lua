@@ -18,6 +18,25 @@ local player_width = C.unitframe.player_width
 local pet_width = (player_width - 7) / 2
 local boss_width = C.unitframe.boss_width
 
+-- Out of range the game ignores all aura filters except HELPFUL and HARMFUL
+local function UpdateAuraRange(self)
+	local inRange = UnitIsVisible("target")
+	if not UnitExists("target") or self.aurasInRange == inRange then return end
+	self.aurasInRange = inRange
+
+	if self.Auras then
+		for group, value in pairs(self.Auras.rangeGroups) do
+			self.Auras:SetAuraGroupEnabled(group, value == inRange)
+		end
+	end
+
+	for _, name in pairs({"CCDebuffsT", "TBuffs", "PDebuffs", "BarDebuffs"}) do
+		if self[name] then
+			self[name]:SetShown(inRange)
+		end
+	end
+end
+
 -- Create layout
 local function Shared(self, unit)
 	-- Set our own colors
@@ -647,19 +666,35 @@ local function Shared(self, unit)
 				self.Auras.sortDirection = AuraContainerSortDirection.Reverse
 				self.Auras.PostCreateButton = T.PostCreateIcon
 
-				self.Auras:AddGroup("HELPFUL", {
+				self.Auras.rangeGroups = {}
+				local function AddGroup(inRange, filter, options)
+					self.Auras.rangeGroups[self.Auras:AddGroup(filter, options)] = inRange
+				end
+
+				AddGroup(true, "HELPFUL", {
 					showStealable = true,
 				})
 
-				self.Auras:AddGroup("HARMFUL|PLAYER", {
+				AddGroup(true, "HARMFUL|PLAYER", {
 					layout = {
 						groupSpacing = T.Scale(C.aura.debuff_size + 3)
 					},
 				})
 
+				-- Out of range there is no PLAYER filter, and the tooltip can be wrong
+				AddGroup(false, "HELPFUL", {
+					showStealable = true,
+					disableMouse = true,
+				})
+
 				if not C.aura.player_aura_only then
-					self.Auras:AddGroup("HARMFUL|!PLAYER", {
+					AddGroup(true, "HARMFUL|!PLAYER", {
 						notPlayerDebuff = true,
+					})
+
+					AddGroup(false, "HARMFUL", {
+						notPlayerDebuff = true,
+						disableMouse = true,
 					})
 				end
 			end
@@ -1057,6 +1092,14 @@ local function Shared(self, unit)
 	-- Filger auras tracker
 	if C.filger.enable then
 		T.CreateFilgerAuras(self, unit)
+	end
+
+	-- Target auras out of range
+	if unit == "target" then
+		self.PreUpdate = UpdateAuraRange
+		for _, event in pairs({"UNIT_AURA", "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE"}) do
+			self:RegisterEvent(event, UpdateAuraRange)
+		end
 	end
 
 	-- Apply expert code
