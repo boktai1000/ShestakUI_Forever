@@ -36,6 +36,7 @@ local function LoadSkin()
 		AuctionHouseFrame.ItemBuyFrame.BuyoutFrame.BuyoutButton,
 		AuctionHouseFrame.BuyDialog.BuyNowButton,
 		AuctionHouseFrame.BuyDialog.CancelButton,
+		AuctionHouseFrame.BuyDialog.OkayButton,
 		AuctionHouseFrame.WoWTokenResults.Buyout,
 		AuctionHouseFrame.WoWTokenResults.GameTimeTutorial.RightDisplay.StoreButton
 	}
@@ -73,6 +74,21 @@ local function LoadSkin()
 			AuctionFrameTab4.styled = true
 		end
 	end)
+
+	-- Tabs of other addons, Auctionator has its own skin below
+	local LibAHTab = LibStub and LibStub("LibAHTab-1-0", true)
+	if LibAHTab then
+		local function SkinAddonTab(_, tabID)
+			if not tabID:find("^Auctionator") then
+				T.SkinTab(LibAHTab:GetButton(tabID))
+			end
+		end
+
+		for tabID in pairs(LibAHTab.internalState and LibAHTab.internalState.usedIDs or {}) do
+			SkinAddonTab(nil, tabID)
+		end
+		hooksecurefunc(LibAHTab, "CreateTab", SkinAddonTab)
+	end
 
 	T.SkinTab(AuctionHouseFrameAuctionsFrameAuctionsTab, true)
 	T.SkinTab(AuctionHouseFrameAuctionsFrameBidsTab, true)

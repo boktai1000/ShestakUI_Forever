@@ -26,6 +26,10 @@ local function LoadSkin()
 	TradeFrameCancelButton:SkinButton(true)
 	T.SkinCloseButton(TradeFrameCloseButton, TradeFrame.backdrop)
 
+	T.SkinEditBox(TradePlayerInputMoneyFrameGold)
+	T.SkinEditBox(TradePlayerInputMoneyFrameSilver)
+	T.SkinEditBox(TradePlayerInputMoneyFrameCopper)
+
 	local function skinItem(frame, nameFrame)
 		frame:SetNormalTexture(0)
 		frame.IconBorder:SetAlpha(0)

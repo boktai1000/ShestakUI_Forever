@@ -23,6 +23,7 @@ local function LoadSkin()
 	GuildRegistrarFrameGoodbyeButton:SetPoint("BOTTOMRIGHT", GuildRegistrarFrame.backdrop, "BOTTOMRIGHT", -4, 4)
 
 	T.SkinCloseButton(GuildRegistrarFrameCloseButton, GuildRegistrarFrame.backdrop)
+	T.SkinScrollBar(GuildRegistrarFrame.ScrollBar)
 
 	GuildRegistrarFrameEditBox:StripTextures(true)
 	T.SkinEditBox(GuildRegistrarFrameEditBox, nil, GuildRegistrarFrameEditBox:GetHeight() - 15)

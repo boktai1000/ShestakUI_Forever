@@ -1508,7 +1508,7 @@ LoadBlizzardSkin:SetScript("OnEvent", function(self, _, addonName)
 			if addon == addonName then
 				for _, skinfunc in pairs(T.SkinFuncs[addon]) do
 					if skinfunc then
-						skinfunc()
+						xpcall(skinfunc, geterrorhandler())	-- an error in one skin must not stop the others
 					end
 				end
 			end
@@ -1527,7 +1527,7 @@ LoadedSkin:SetScript("OnEvent", function()
 			local isLoaded, isFinished = C_AddOns.IsAddOnLoaded(addon)
 			if isLoaded and isFinished then
 				if skinfunc then
-					skinfunc()
+					xpcall(skinfunc, geterrorhandler())
 				end
 			end
 		end

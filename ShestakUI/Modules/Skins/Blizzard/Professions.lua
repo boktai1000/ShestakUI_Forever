@@ -151,6 +151,7 @@ local function LoadSkin()
 
 	local LinkButton = frame.CraftingPage.LinkButton
 	LinkButton:CreateBackdrop("Overlay")
+	LinkButton.Background:SetAlpha(0)
 	LinkButton:SetSize(17, 14)
 	LinkButton:SetPoint("LEFT", ProfessionsFrame.CraftingPage.RankBar, "RIGHT", 1, -3)
 

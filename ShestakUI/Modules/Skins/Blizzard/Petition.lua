@@ -16,6 +16,7 @@ local function LoadSkin()
 	PetitionFrameRenameButton:SkinButton()
 	PetitionFrameCancelButton:SkinButton()
 	T.SkinCloseButton(PetitionFrameCloseButton, PetitionFrame.backdrop)
+	T.SkinScrollBar(PetitionFrame.ScrollBar)
 
 	PetitionFrameCharterTitle:SetTextColor(1, 0.8, 0)
 	PetitionFrameCharterTitle:SetShadowColor(0, 0, 0)

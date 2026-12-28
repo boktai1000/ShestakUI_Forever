@@ -66,7 +66,9 @@ local function LoadSkin()
 		FriendsFriendsFrame.CloseButton,
 		AddFriendInfoFrame.OkayButton,
 		SocialUIFrame.IgnoreListFrame.BlockButton,
-		SocialUIFrame.IgnoreListFrame.UnblockButton
+		SocialUIFrame.IgnoreListFrame.UnblockButton,
+		SocialUIFrame.BattleNetBroadcastFrame.UpdateButton,
+		SocialUIFrame.BattleNetBroadcastFrame.CancelButton
 	}
 
 	for i = 1, #buttons do
@@ -101,6 +103,11 @@ local function LoadSkin()
 		T.SkinScrollBar(frame.ScrollBar)
 		frame.ActionButton:SkinButton()
 		frame.ActionButton:SetHeight(30)
+
+		if frame.RewardClaiming then
+			frame.RewardClaiming.ClaimOrViewRewardButton:SkinButton()
+			T.SkinScrollBar(frame.NoRecruitsScrollBar)
+		end
 
 		hooksecurefunc(frame.ScrollBox, "Update", function(frame)
 			for _, child in next, {frame.ScrollTarget:GetChildren()} do
@@ -163,6 +170,22 @@ local function LoadSkin()
 
 	-- Ignore
 	T.SkinFrame(SocialUIFrame.IgnoreListFrame)
+
+	-- Raid info, Battle.net broadcast and notice
+	for _, frame in next, {SocialUIFrame.BattleNetBroadcastFrame, SocialUIFrame.BattleNetUnavailableNoticeFrame, SocialUIFrame.RaidInfoFrame} do
+		frame:StripTextures()
+		frame.Border:StripTextures()
+		frame.Border:SetFrameLevel(frame:GetFrameLevel())
+		frame.Border:SetTemplate("Transparent") -- the frames resize to fit their children, a new backdrop would count as one
+	end
+
+	T.SkinEditBox(SocialUIFrame.BattleNetBroadcastFrame.EditBox)
+
+	if SocialUIFrame.RaidInfoFrame then
+		T.SkinCloseButton(SocialUIFrame.RaidInfoFrame.CloseButton)
+		T.SkinScrollBar(SocialUIFrame.RaidInfoFrame.ScrollBar)
+		SocialUIFrame.RaidInfoFrame.ExtendButton:SkinButton()
+	end
 
 	-- Recruit a Friend
 	local SplashFrame = RecruitAFriendFrame.SplashFrame
