@@ -26,7 +26,7 @@ local function LoadSkin()
 
 	-- Mounts and Pets
 	local function SkinListButton(button, dragButton)
-		button.background:SetAlpha(0)
+		button.background:SetTexture(nil) -- SetVertexColor on every update would bring its alpha back
 		button.iconBorder:SetAlpha(0)
 		button.selectedTexture:SetAlpha(0)
 		button:CreateBackdrop("Overlay")
