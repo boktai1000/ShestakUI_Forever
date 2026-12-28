@@ -66,9 +66,7 @@ local function LoadSkin()
 		FriendsFriendsFrame.CloseButton,
 		AddFriendInfoFrame.OkayButton,
 		SocialUIFrame.IgnoreListFrame.BlockButton,
-		SocialUIFrame.IgnoreListFrame.UnblockButton,
-		SocialUIFrame.BattleNetBroadcastFrame.UpdateButton,
-		SocialUIFrame.BattleNetBroadcastFrame.CancelButton
+		SocialUIFrame.IgnoreListFrame.UnblockButton
 	}
 
 	for i = 1, #buttons do
@@ -151,6 +149,13 @@ local function LoadSkin()
 		end
 	end)
 
+	-- Battle.net notice
+	local NoticeFrame = SocialUIFrame.BattleNetUnavailableNoticeFrame
+	NoticeFrame:StripTextures()
+	NoticeFrame.Border:StripTextures()
+	NoticeFrame.Border:SetFrameLevel(NoticeFrame:GetFrameLevel())
+	NoticeFrame.Border:SetTemplate("Transparent")
+
 	-- BattleNetBar
 	SocialUIFrame.BattleNetBar:StripTextures()
 	T.SkinDropDownBox(SocialUIFrame.BattleNetBar.ControlsContainer.OnlineStatusDropdown)
@@ -171,20 +176,15 @@ local function LoadSkin()
 	-- Ignore
 	T.SkinFrame(SocialUIFrame.IgnoreListFrame)
 
-	-- Raid info, Battle.net broadcast and notice
-	for _, frame in next, {SocialUIFrame.BattleNetBroadcastFrame, SocialUIFrame.BattleNetUnavailableNoticeFrame, SocialUIFrame.RaidInfoFrame} do
-		frame:StripTextures()
-		frame.Border:StripTextures()
-		frame.Border:SetFrameLevel(frame:GetFrameLevel())
-		frame.Border:SetTemplate("Transparent") -- the frames resize to fit their children, a new backdrop would count as one
-	end
-
-	T.SkinEditBox(SocialUIFrame.BattleNetBroadcastFrame.EditBox)
-
-	if SocialUIFrame.RaidInfoFrame then
-		T.SkinCloseButton(SocialUIFrame.RaidInfoFrame.CloseButton)
-		T.SkinScrollBar(SocialUIFrame.RaidInfoFrame.ScrollBar)
-		SocialUIFrame.RaidInfoFrame.ExtendButton:SkinButton()
+	-- Raid info
+	local RaidInfoFrame = SocialUIFrame.RaidInfoFrame
+	if RaidInfoFrame then
+		RaidInfoFrame:StripTextures()
+		RaidInfoFrame.Border:StripTextures()
+		RaidInfoFrame.Border:SetFrameLevel(RaidInfoFrame:GetFrameLevel())
+		RaidInfoFrame.Border:SetTemplate("Transparent") -- the frame resizes to fit its children, a new backdrop would count as one
+		T.SkinCloseButton(RaidInfoFrame.CloseButton)
+		T.SkinScrollBar(RaidInfoFrame.ScrollBar)
 	end
 
 	-- Recruit a Friend
