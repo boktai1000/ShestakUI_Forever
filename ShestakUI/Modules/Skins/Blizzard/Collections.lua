@@ -16,7 +16,6 @@ local function LoadSkin()
 		MountJournal.FilterDropdown,
 		PetJournal.FilterDropdown,
 		ToyBox.FilterDropdown,
-		HeirloomsJournal.FilterDropdown,
 		WardrobeCollectionFrame.FilterButton
 	}
 
@@ -67,8 +66,10 @@ local function LoadSkin()
 		UpdateListButton(button)
 		if button.selectedTexture:IsShown() then
 			button.name:SetTextColor(1, 1, 0)
-		else
+		elseif (button.DragButton or button.dragButton):IsEnabled() then
 			button.name:SetTextColor(1, 1, 1)
+		else -- not collected
+			button.name:SetTextColor(0.5, 0.5, 0.5)
 		end
 	end
 
@@ -174,43 +175,6 @@ local function LoadSkin()
 		SkinSpellButton(button)
 		hooksecurefunc(button, "updateFunction", ColorToy)
 	end
-
-	-- Heirlooms
-	HeirloomsJournal.iconsFrame:StripTextures()
-	T.SkinEditBox(HeirloomsJournal.SearchBox, nil, 18)
-	T.SkinDropDownBox(HeirloomsJournal.ClassDropdown, 170)
-	T.SkinNextPrevButton(HeirloomsJournal.PagingFrame.PrevPageButton, true)
-	T.SkinNextPrevButton(HeirloomsJournal.PagingFrame.NextPageButton)
-	HeirloomsJournal.progressBar:StripTextures()
-	HeirloomsJournal.progressBar:CreateBackdrop("Overlay")
-	HeirloomsJournal.progressBar:SetStatusBarTexture(C.media.texture)
-	HeirloomsJournal.progressBar:SetFrameLevel(HeirloomsJournal.progressBar:GetFrameLevel() + 2)
-
-	HeirloomsJournal.FilterDropdown:SetPoint("TOPLEFT", HeirloomsJournal.SearchBox, "TOPRIGHT", 5, 2)
-
-	hooksecurefunc(HeirloomsJournal, "UpdateButton", function(_, button)
-		if not button.isSkinned then
-			SkinSpellButton(button)
-			button.levelBackground:SetAlpha(0)
-			button.isSkinned = true
-		end
-
-		button.level:SetFontObject("SystemFont_Outline_Small")
-		button.level:SetTextColor(1, 1, 1)
-
-		if button.iconTextureUncollected:IsShown() then
-			button.name:SetTextColor(0.6, 0.6, 0.6)
-			button.special:SetTextColor(0.6, 0.6, 0.6)
-		else
-			button.special:SetTextColor(0.9, 0.8, 0.5)
-		end
-	end)
-
-	hooksecurefunc(HeirloomsJournal, "LayoutCurrentPage", function(self)
-		for i = 1, #self.heirloomHeaderFrames do
-			self.heirloomHeaderFrames[i].text:SetTextColor(0.9, 0.8, 0.5)
-		end
-	end)
 
 	-- Wardrobe
 	WardrobeCollectionFrame.ItemsCollectionFrame:StripTextures()
