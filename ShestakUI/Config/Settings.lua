@@ -60,6 +60,7 @@ C["skins"] = {
 	["minimap_buttons_mouseover"] = true,		-- Addons icons on mouseover
 	-- Addons
 	["ace3"] = false,							-- Ace3 options elements skin
+	["allthethings"] = false,					-- AllTheThings skin
 	["atlasloot"] = false,						-- AtlasLoot skin
 	["bigwigs"] = false,						-- BigWigs skin
 	["capping"] = false,						-- Capping skin
@@ -73,6 +74,7 @@ C["skins"] = {
 	["my_role_play"] = false,					-- MyRolePlay skin
 	["naowh_forever"] = false,					-- NaowhForever skin
 	["opie"] = false,							-- OPie skin
+	["layer_anarchy"] = false,					-- Layer Anarchy skin
 	["plater"] = false,							-- Plater skin
 	["postal"] = false,							-- Postal skin
 	["questie"] = false,						-- Questie skin
@@ -80,6 +82,7 @@ C["skins"] = {
 	["simple_addon_manager"] = false,			-- Simple Addon Manager skin
 	["skada"] = false,							-- Skada skin
 	["vanaskos"] = false,						-- VanasKoS skin
+	["zmap"] = false,							-- Zmap skin
 }
 
 ----------------------------------------------------------------------------------------

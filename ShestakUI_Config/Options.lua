@@ -1463,6 +1463,7 @@ do
 	ace3:SetPoint("TOPLEFT", subheader, "BOTTOMLEFT", 0, -8)
 
 	local skinTable = {
+		{"allthethings"},
 		{"atlasloot"},
 		{"bigwigs"},
 		{"capping"},
@@ -1476,6 +1477,7 @@ do
 		{"my_role_play"},
 		{"naowh_forever"},
 		{"opie"},
+		{"layer_anarchy"},
 		{"plater"},
 		{"postal"},
 		{"questie"},
@@ -1483,6 +1485,7 @@ do
 		{"simple_addon_manager"},
 		{"skada"},
 		{"vanaskos"},
+		{"zmap"},
 	}
 
 	local last
