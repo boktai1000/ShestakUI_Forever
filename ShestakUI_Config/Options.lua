@@ -1485,7 +1485,6 @@ do
 		{"simple_addon_manager"},
 		{"skada"},
 		{"vanaskos"},
-		{"zmap"},
 	}
 
 	local last
