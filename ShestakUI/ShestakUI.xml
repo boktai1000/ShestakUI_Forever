@@ -188,10 +188,6 @@
 
 	<Include file="Modules\Skins\Blizzard\!LoadFrames.xml"/>
 	<Script file="Modules\Skins\Ace3.lua"/>
-	<Script file="Modules\Skins\AllTheThings.lua"/>
-	<Script file="Modules\Skins\AddonPopups.lua"/>
-	<Script file="Modules\Skins\AllTheThingsPages.lua"/>
-	<Script file="Modules\Skins\ZmapPopups.lua"/>
 	<Script file="Modules\Skins\AtlasLoot.lua"/>
 	<Script file="Modules\Skins\Aurora.lua"/>
 	<Script file="Modules\Skins\BaudErrorFrame.lua"/>
@@ -208,6 +204,9 @@
 	<Script file="Modules\Skins\NaowhForever.lua"/>
 	<Script file="Modules\Skins\OPie.lua"/>
 	<Script file="Modules\Skins\LayerAnarchy.lua"/>
+	<Script file="Modules\Skins\AddonPopups.lua"/>
+	<Script file="Modules\Skins\AllTheThingsPages.lua"/>
+	<Script file="Modules\Skins\ZmapPopups.lua"/>
 	<Script file="Modules\Skins\Plater.lua"/>
 	<Script file="Modules\Skins\Postal.lua"/>
 	<Script file="Modules\Skins\Questie.lua"/>

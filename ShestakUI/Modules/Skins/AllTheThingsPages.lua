@@ -2,7 +2,7 @@ local T, C, L = unpack(ShestakUI)
 if C.skins.blizzard_frames ~= true or C.skins.allthethings ~= true then return end
 
 ----------------------------------------------------------------------------------------
---	AllTheThings skin, pages of the settings
+--	AllTheThings skin, settings
 ----------------------------------------------------------------------------------------
 -- Cards and previews keep the colors that the addon gives them
 local function SkinCard(card)
@@ -61,6 +61,18 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function()
 	if not C_AddOns.IsAddOnLoaded("AllTheThings") or not ATTSettingsWindow then return end
+
+	local close, skipRefresh = ATTSettingsWindow:GetChildren()
+	local _, _, advanced = ATTSettingsWindowSearch:GetParent():GetChildren()
+	ATTSettingsWindow:DisableDrawLayer("BACKGROUND")
+	ATTSettingsWindow:DisableDrawLayer("BORDER")
+	ATTSettingsWindow:CreateBackdrop("Transparent")
+	ATTSettingsWindow.backdrop:SetAllPoints()
+	T.SkinCloseButton(close)
+	T.SkinCheckBox(skipRefresh)
+	T.SkinCheckBox(advanced)
+	T.SkinEditBox(ATTSettingsWindowSearch)
+	T.SkinScrollBar(ATTSettingsWindowResults.ScrollBar)
 
 	-- Some pages add their controls when they are shown
 	for _, page in next, {AllTheThings.Settings.PageHost:GetChildren()} do
