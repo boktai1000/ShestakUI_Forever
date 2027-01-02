@@ -38,6 +38,64 @@ hooksecurefunc(_detalhes, "SetFontOutline", function(_, fontString)
 	end
 end)
 
+-- Windows in a chat tab, the title and the bars have their borders outside of the window
+local function DockWindow(window, side, x, chat, width)
+	if window.toolbar_side ~= 1 then return end
+	window.baseframe:ClearAllPoints()
+	window.baseframe:SetPoint("TOP"..side, chat, "TOP"..side, x, -26)
+	window.baseframe:SetSize(width, chat:GetHeight() - 29 + window.row_info.space.between)
+	window:SaveMainWindowPosition()
+end
+
+hooksecurefunc(_detalhes.chat_embed, "DoEmbed", function()
+	local chat = _detalhes.chat_tab_embed_onframe
+	if not chat or not _detalhes.chat_tab_embed.enabled then return end
+
+	if _detalhes.chat_tab_embed.single_window then
+		DockWindow(_detalhes:GetInstance(1), "LEFT", 3, chat, chat:GetWidth() - 5)
+	else
+		local width = (chat:GetWidth() - 12) / 2
+		DockWindow(_detalhes:GetInstance(1), "LEFT", 3, chat, width)
+		DockWindow(_detalhes:GetInstance(2), "RIGHT", -2, chat, width)
+	end
+end)
+
+-- Tiny Threat has its own bars, make them look like the ones of the other windows
+hooksecurefunc(_detalhes, "InstallPlugin", function(_, _, _, _, plugin, name)
+	if name ~= "DETAILS_PLUGIN_TINY_THREAT" then return end
+
+	hooksecurefunc(plugin, "RefreshRow", function(_, row)
+		local window = plugin:GetPluginInstance()
+		if not window then return end
+
+		local bar = row.statusbar
+		if not bar.backdrop then
+			bar:CreateBackdrop("Default")
+
+			bar.bg = bar:CreateTexture(nil, "BORDER")
+			bar.bg:SetAllPoints(bar)
+			bar.bg:SetTexture(C.media.texture)
+			bar.bg:SetVertexColor(.6, .6, .6, 0.25)
+		end
+
+		local y = -(row.rowId - 1) * window.row_height
+		row._icon:SetSize(window.row_info.height, window.row_info.height)
+		bar:ClearAllPoints()
+		bar:SetPoint("TOPLEFT", 0, y)
+		bar:SetPoint("TOPRIGHT", 0, y)
+		_detalhes:SetFontOutline(row.textleft, true)
+		_detalhes:SetFontOutline(row.textright, true)
+	end)
+
+	hooksecurefunc(plugin, "SizeChanged", function()
+		local window = plugin:GetPluginInstance()
+		for i = #plugin.ShownRows, window.rows_fit_in_window + 1, -1 do
+			plugin.ShownRows[i]:Hide()
+			plugin.ShownRows[i] = nil
+		end
+	end)
+end)
+
 local skinTable = {
 	file = [[Interface\AddOns\Details\images\skins\classic_skin_v1.blp]],
 	author = "Shestak",
@@ -212,6 +270,9 @@ local skinTable = {
 			["texture_background_file"] = "AddOns\\ShestakUI\\Media\\Textures\\Texture.tga",
 			["font_face"] = "Hooge",
 			["font_shadow"] = "OUTLINE",
+			["texts"] = {
+				[4] = {["anchor"] = {["x"] = -3}},
+			},
 			["texture_class_colors"] = true,
 			["percent_type"] = 1,
 			["fast_ps_update"] = false,
